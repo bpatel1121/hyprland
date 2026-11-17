@@ -324,6 +324,7 @@ hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + N", hl.dsp.layout("togglesplit")) -- dwindle only
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "1" }))
+hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("steam -shutdown"))
 
 -- Theme picker: full screen, the wallpapers in a carousel with each theme's
 -- palette under it. Left/Right or h/l to browse, type to filter, Enter
@@ -553,4 +554,11 @@ hl.window_rule({
         pin = false,
     },
     no_focus = true,
+})
+
+-- unscale XWayland so Steam isn't blurry
+hl.config({
+    xwayland = {
+        force_zero_scaling = true,
+    },
 })
