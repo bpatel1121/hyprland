@@ -62,8 +62,7 @@ Chip {
 
     // Re-run the emitter now, ahead of its interval. This is the replacement
     // for waybar's `signal` mechanism (`pkill -RTMIN+8 waybar` after a pacman
-    // run): Updates.qml and Aur.qml call it when their upgrade terminal exits
-    // and whenever pacman.log grows. A call that lands while the emitter is
+    // run): Updates.qml and Aur.qml call it whenever pacman.log grows. A call that lands while the emitter is
     // still running is honored once it exits rather than dropped — the result
     // in flight was computed before whatever asked for the refresh happened.
     // (Setting `running` on a live Process is a no-op, so this needs the flag.)

@@ -24,8 +24,8 @@ import "../components"
 //
 // Clicking opens the same upgrade terminal waybar's on-click did. waybar then
 // relied on `pkill -RTMIN+8 waybar` inside that shell to refresh the counter;
-// here the terminal is a child Process and its exit re-runs the script —
-// no signal, no name of a bar inside a shell command.
+// here the pacman.log watcher below re-runs the script — no signal, no name of
+// a bar inside a shell command.
 ScriptChip {
     id: root
 
