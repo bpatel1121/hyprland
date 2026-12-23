@@ -7,6 +7,6 @@ set -uo pipefail
 cal_ensure_file
 
 if command -v khal >/dev/null 2>&1; then
-    exec wezterm start --class ikhal -- ikhal
+    exec wezterm start --always-new-process --class ikhal -- ikhal
 fi
 notify-send "Calendar" "khal is not installed (pacman -S khal)" 2>/dev/null || true

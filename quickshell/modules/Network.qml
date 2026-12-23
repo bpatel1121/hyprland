@@ -38,5 +38,5 @@ Chip {
     tintColor: Theme.readout
     glowOpacity: 0
 
-    onActivated: Quickshell.execDetached(["wezterm", "start", "--", "nmtui"])
+    onActivated: Quickshell.execDetached(["wezterm", "start", "--always-new-process", "--", "nmtui"])
 }

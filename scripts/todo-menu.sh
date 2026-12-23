@@ -6,7 +6,7 @@ set -uo pipefail
 
 if command -v todo >/dev/null 2>&1; then
     # shellcheck disable=SC2016  # $SHELL must expand inside the spawned sh
-    exec wezterm start --class todos -- sh -c '
+    exec wezterm start --always-new-process --class todos -- sh -c '
         todo list
         printf "\n  todo new \"task\" --due \"fri 17:00\"   ·   todo done N   ·   todo list\n\n"
         exec "${SHELL:-bash}"'

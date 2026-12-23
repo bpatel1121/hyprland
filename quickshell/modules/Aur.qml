@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import Quickshell.Io
 import "../config"
 import "../components"
@@ -52,11 +53,6 @@ ScriptChip {
         onTriggered: root.refresh()
     }
 
-    Process {
-        id: upgrade
-        command: ["wezterm", "start", "--", "sh", "-c", "yay -Sua; read -p done"]
-        onExited: root.refresh()
-    }
-
-    onActivated: upgrade.running = true
+    // Detached, so a bar reload cannot kill an upgrade halfway through.
+    onActivated: Quickshell.execDetached(["wezterm", "start", "--always-new-process", "--", "sh", "-c", "yay -Sua; read -p done"])
 }

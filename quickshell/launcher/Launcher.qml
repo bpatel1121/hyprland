@@ -275,7 +275,7 @@ Scope {
             entry.execute();
             return;
         }
-        const cmd = ["wezterm", "start", "--"];
+        const cmd = ["wezterm", "start", "--always-new-process", "--"];
         for (let i = 0; i < entry.command.length; i++)
             cmd.push(entry.command[i]);
         const ctx = { command: cmd };

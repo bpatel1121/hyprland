@@ -48,8 +48,10 @@ hl.monitor({
 ---------------------
 ---- MY PROGRAMS ----
 ---------------------
-local terminal = "wezterm start" -- main terminal (SUPER+Q)
-local fileManager = "wezterm start -- yazi"
+-- One process per window: windows sharing one crash together on fractional
+-- scale (wezterm#8485). Drop the flag everywhere once that is fixed.
+local terminal = "wezterm start --always-new-process" -- main terminal (SUPER+Q)
+local fileManager = "wezterm start --always-new-process -- yazi"
 
 -- The shell: one Quickshell process (quickshell/) owns the bar, the launcher,
 -- the volume/brightness OSD, the power menu and the theme picker. Each is
