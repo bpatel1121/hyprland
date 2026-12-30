@@ -234,7 +234,7 @@ Scope {
     function show() {
         root.query = "";
         input.text = "";
-        root.targetScreen = root.focusedScreen();
+        root.targetScreen = Config.focusedScreen;
         root.recentList = root.frecent();
         root.shown = true;
         input.forceActiveFocus();
@@ -242,18 +242,6 @@ Scope {
 
     function hide() {
         root.shown = false;
-    }
-
-    // Hyprland's focused monitor as a ShellScreen. HyprlandMonitor carries no
-    // screen reference of its own, so the join is by output name (both sides
-    // report the connector, e.g. "DP-1"). First screen when nothing matches.
-    function focusedScreen() {
-        const name = Hyprland.focusedMonitor?.name ?? "";
-        const screens = Quickshell.screens;
-        for (let i = 0; i < screens.length; i++)
-            if (screens[i].name === name)
-                return screens[i];
-        return screens.length > 0 ? screens[0] : null;
     }
 
     // Enter / click. Launches the selection and closes.

@@ -112,8 +112,8 @@ escaping and the cava framing all stay in one place, still covered by shellcheck
 in CI. The `waybar-` prefix is historical; the shell is their only reader now.
 
 `class` is the whole styling protocol. The scripts already emit `pending`,
-`overdue`, `zero`, `idle`, `quiet`, `live`, and `Theme.classColor()` maps those
-onto palette roles.
+`overdue`, `zero`, `idle`, `quiet`, `live`, and each module maps those
+onto palette roles through `stateClass`.
 
 Where waybar refreshed a counter with `pkill -RTMIN+8 waybar`, `ScriptChip.refresh()`
 re-runs the emitter: the Updates and AUR chips call it when the upgrade terminal

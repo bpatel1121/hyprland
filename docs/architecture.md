@@ -27,6 +27,7 @@ scripts/
 ├── todo-menu.sh                todoman list, floating (SUPER+SHIFT+A)
 ├── waybar-todos.sh             due-soon todo chip for the bar
 ├── sddm-apply.sh               install the theme's SDDM greeter (sudo, see below)
+sddm/                           the two login layouts, dark.qml and light.qml
 themes/
 ├── current -> <theme>          relative symlink — the single source of truth
 │                               (gitignored: the ACTIVE theme is machine
@@ -54,7 +55,7 @@ themes/
     ├── starship.toml           minimal one-line prompt
     ├── lazygit/config.yml      panel accents for the repo TUI
     ├── nvim.lua                colorscheme + highlight token (read by linux-setup's nvim)
-    ├── sddm/                   login greeter (QML) — installed by sddm-apply.sh
+    ├── sddm/                   login greeter values — installed by sddm-apply.sh
     └── wezterm/colors.lua      read by wezterm.lua from linux-setup
 ```
 

@@ -9,9 +9,7 @@ import Quickshell.Hyprland
 import "../config"
 import "../components"
 
-// Workspace stations, in one of two styles (`modules.workspaces.style`).
-//
-// "pills" (the default) — one 8px pill per workspace, 6px apart, centred in
+// Workspace stations — one 8px pill per workspace, 6px apart, centred in
 // the bar. State is carried by width and tone rather than a digit:
 //
 //     active     26 × 8   the lit fill (see `emissive` below)
@@ -26,23 +24,8 @@ import "../components"
 // the pill opens into a lozenge tall enough to hold it (`ground` on the
 // active and urgent pills, `readout` on the rest) and closes again on leave.
 //
-// "numbers" — the digit stations the bar launched with, `#workspaces button`
-// as one Chip per workspace:
-//
-//     padding: 0 9px; margin: 3px 1px; border-radius: <chip radius>;
-//     transition: color 0.2s ease-in-out;
-//     .empty    color: rgba(<dormant>, 0.35)      nothing there
-//     (default) color: rgba(<dormant>, 0.85)      has windows
-//     .active   color: <ground>; bold; lit fill (see `emissive` below)
-//     :hover    color: <readout>; background: <surface>; no gradient, no rim
-//     .special  color: <frame>; background: rgba(<frame>, ~0.10); glow 0.55
-//     .urgent   color: <ground>; background: <urgent>; pulse-red
-//
-// The color rules are the SAME in both styles — the pills carry them on a
-// fill instead of a glyph. Cascade order matters and is reproduced in both:
-// `:hover` is declared after `.active` (so hovering the active station
-// flattens it) but before `.special` and `.urgent` (which keep their look
-// under the pointer).
+// Cascade order matters: hovering the active pill flattens it, but an urgent
+// one keeps its look under the pointer.
 //
 // 1..`persistent` ALWAYS render (waybar's persistent-workspaces 1-5); an empty
 // one draws dormant rather than disappearing, so the bar reads as a row of
@@ -50,17 +33,13 @@ import "../components"
 // while they exist. The scratchpad gets a ghost glyph that exists only while
 // it is on screen — it IS the "you are in the scratchpad" indicator (waybar's
 // show-special + special-visible-only). Hyprland reports it with a negative
-// id, which is how it is told apart from a numbered workspace here. It is a
-// glyph, not a station, so it looks the same in either style.
+// id, which is how it is told apart from a numbered workspace here.
 Row {
     id: root
 
     readonly property int persistent: Config.get("workspaces", "persistent", 5)
     readonly property bool showSpecial: Config.get("workspaces", "showSpecial", true)
     readonly property string specialGlyph: Config.get("workspaces", "specialGlyph", "󰊠")
-    // Anything but the opt-in "numbers" draws pills, so a stale or misspelt
-    // value degrades to the default rather than to no workspaces at all.
-    readonly property bool pills: Config.get("workspaces", "style", "pills") !== "numbers"
 
     // Which "lit" the active station gets. Cyberpunk's CSS was an emissive
     // lozenge — `linear-gradient(180deg, <readoutBright>, <readout>)` with a
@@ -71,9 +50,7 @@ Row {
     readonly property bool emissive: !Qt.colorEqual(Theme.readoutBright, Theme.readout)
 
     height: parent ? parent.height : 0
-    // Pills: a 6px gap between stations. Numbers: `#workspaces { padding: 0;
-    // margin: 0 }` — the buttons' own 1px margins are the only gaps.
-    spacing: root.pills ? 6 : 0
+    spacing: 6
 
     // Per workspace id: does it hold windows, is it urgent. Rebuilt from
     // Hyprland's live model whenever any of those change.
@@ -111,10 +88,8 @@ Row {
     }
 
     // --- pills ---------------------------------------------------------------
-    // One Repeater per style; the one not in use gets an empty model, so the
-    // Row only ever holds stations of one kind.
     Repeater {
-        model: root.pills ? root.shownIds : []
+        model: root.shownIds
 
         // The hit box: the full bar height, reaching 3px into the gap on either
         // side so the row has no dead zones between dots. The pill proper is
@@ -213,64 +188,6 @@ Row {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: Hyprland.dispatch("workspace " + pill.modelData)
             }
-        }
-    }
-
-    // --- numbers -------------------------------------------------------------
-    Repeater {
-        model: root.pills ? [] : root.shownIds
-
-        Chip {
-            id: station
-
-            required property int modelData
-
-            readonly property bool isActive: station.modelData === root.focusedId
-            readonly property bool isOccupied: root.info[station.modelData]?.occupied === true
-            readonly property bool isUrgent: root.info[station.modelData]?.urgent === true
-            // `.active`'s lit look survives neither `.urgent` nor `:hover`.
-            readonly property bool lit: station.isActive && !station.isUrgent && !station.hovered
-
-            // format-icons: "1".."10" are themselves, anything else is "•".
-            label: station.modelData <= 10 ? String(station.modelData) : "•"
-
-            leftPadding: 9
-            rightPadding: 9
-            marginLeft: 1
-            marginRight: 1
-            bold: station.isActive
-
-            accent: (station.isUrgent || station.isActive)
-                ? Theme.ground
-                : Theme.withAlpha(Theme.dormant, station.isOccupied ? 0.85 : 0.35)
-            // `transition: color 0.2s ease-in-out`.
-            Behavior on accent {
-                ColorAnimation { duration: 200; easing.type: Easing.InOutQuad }
-            }
-
-            tintColor: station.isUrgent ? Theme.urgent
-                     : root.emissive ? Theme.readout : Theme.frame
-            tintOpacity: (station.isUrgent || station.isActive) ? 1 : 0
-            plateGradient: station.lit && root.emissive ? root.lit : null
-            // The rim: rgba(214, 248, 252, 0.9) in the CSS — near-white, which
-            // the palette has no role for; `text` at the same alpha is the
-            // closest honest reading of it.
-            rimWidth: station.lit && root.emissive ? 1 : 0
-            rimColor: Theme.withAlpha(Theme.text, 0.9)
-
-            // `.active { text-shadow: 0 0 4px rgba(<ground>, 0.45) }` — a dark
-            // shadow on the lit lozenge; the text is ground-colored, so
-            // GlowText's default (glow in the text's own color) is exactly it.
-            glowOpacity: station.isActive && !station.isUrgent ? 0.45 : 0
-            glowRadius: 4
-            pulse: station.isUrgent
-
-            hoverAccent: station.isUrgent ? station.accent : Theme.readout
-            hoverTintColor: station.isUrgent ? station.tintColor : Theme.surface
-            hoverTintOpacity: station.isUrgent ? station.tintOpacity : 1
-            hoverGlowOpacity: 0
-
-            onActivated: Hyprland.dispatch("workspace " + station.modelData)
         }
     }
 

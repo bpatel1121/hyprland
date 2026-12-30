@@ -110,8 +110,8 @@ sky** rather than centered: the figure hangs right of centre (x ≈ 67–88% of
 the panel's crop, her head at the top edge and her feet at y ≈ 90%), so the
 other dark themes' centered clock would cross her skirt and harbor's
 centre-right stack her legs. At x ≈ 30% (`position = -384` in
-`hyprlock.conf`, `-root.width * 0.2` in `sddm/Main.qml`) and a little low,
-y ≈ 55% (60px under the centred layout; `root.height * 0.05`), the stack
+`hyprlock.conf`, `stackX=-0.2` in `sddm/theme.conf`) and a little low,
+y ≈ 55% (60px under the centred layout; `stackY=0.05`), the stack
 spans x 22–38%, clears her by a quarter of the screen, and crosses only open
 sky and the horizon haze, where nothing is painted. The haze is the catch:
 it is the brightest band of the sky, and at the night themes' `brightness`

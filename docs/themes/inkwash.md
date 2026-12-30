@@ -57,7 +57,7 @@ plate reaches a quarter of the way across the screen below the midline, so a
 left-third stack at the usual heights would print the clock on black armor.
 The smoke wash is clear above that, so the clock, date and input sit there
 (`position = -700` and lifted 260px in `hyprlock.conf`, the same offsets as
-screen fractions in `sddm/Main.qml`), each label checked against the 0.92-lit
+screen fractions in `sddm/theme.conf`), each label checked against the 0.92-lit
 wash at 3.4:1 or better. The greeter puts the inputs on a paper card
 (`session`'s tile numbers) and keeps the `1 - brightness` scrim — at
 `wallpaper.brightness` 0.92 that is an 8% ink wash, where the dark themes'

@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import Quickshell.Services.Pipewire
 import "../config"
 import "../components"
@@ -82,21 +81,6 @@ Scope {
     // are never populated and the pill would show 0% forever.
     PwObjectTracker {
         objects: root.sink ? [root.sink] : []
-    }
-
-    // --- the screen ------------------------------------------------------------
-    // HyprlandMonitor carries no ShellScreen reference, but both it and
-    // ShellScreen expose the connector name (DP-1, eDP-1 …), so match on that.
-    // No focused monitor (startup race, or Hyprland's socket not up yet) falls
-    // back to the first screen rather than nowhere.
-    readonly property var focusedScreen: {
-        const name = Hyprland.focusedMonitor?.name ?? "";
-        const screens = Quickshell.screens;
-        for (let i = 0; i < screens.length; i++) {
-            if (screens[i].name === name)
-                return screens[i];
-        }
-        return screens[0] ?? null;
     }
 
     // --- showing ---------------------------------------------------------------
@@ -242,7 +226,7 @@ Scope {
     PanelWindow {
         id: win
 
-        screen: root.focusedScreen
+        screen: Config.focusedScreen
 
         // Stays mapped until the fade-out below has finished, so the pill
         // dissolves instead of blinking off.

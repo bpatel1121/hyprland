@@ -121,7 +121,7 @@
         "fontSize":      18
     },
 
-    "//wallpaper": "Shared by hyprlock.conf (brightness) and sddm/Main.qml (1 - brightness scrim). 0.95, not 0.55: graphite's reasoning — the picture is an off-white page, and dimming paper makes slate. Barely under 1 at all, because this page is flatter and whiter than graphite's sketch paper: the lock and the greeter are read as ink on paper.",
+    "//wallpaper": "Shared by hyprlock.conf (brightness) and sddm/theme.conf (1 - brightness scrim). 0.95, not 0.55: graphite's reasoning — the picture is an off-white page, and dimming paper makes slate. Barely under 1 at all, because this page is flatter and whiter than graphite's sketch paper: the lock and the greeter are read as ink on paper.",
     "wallpaper": {
         "brightness": 0.95,
         "contrast":   1.0,

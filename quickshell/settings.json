@@ -5,12 +5,6 @@
     "//1": "IDENTITY — same behavior-vs-identity split the rest of this repo uses",
     "//2": "(see docs/architecture.md). Shared across themes; lives at the repo root",
     "//3": "of the shell, not inside themes/.",
-    "//4": "",
-    "//5": "Every value below is transcribed from waybar/config.jsonc and the",
-    "//6": "scripts/ constants, so the QML bar starts out behaving identically to the",
-    "//7": "waybar it will eventually replace. Nothing here feeds waybar — waybar",
-    "//8": "still reads its own config.jsonc. That duplication is deliberate and",
-    "//9": "temporary; CI asserts the two cannot silently diverge.",
 
     "bar": {
         "position": "top",
@@ -39,9 +33,7 @@
             "//": "1-5 always render; dormant ones draw in the `dormant` role rather than vanishing, so the bar reads as a row of stations. 6+ appear on demand.",
             "persistent": 5,
             "showSpecial": true,
-            "specialGlyph": "󰊠",
-            "//1": "`pills`: an 8px dot per workspace, the active one a 26px lozenge, numbers only on hover. `numbers`: the digit stations the bar launched with.",
-            "style": "pills"
+            "specialGlyph": "󰊠"
         },
 
         "media": {
@@ -61,17 +53,14 @@
         },
 
         "agenda": {
-            "//": "Next calendar event. Renders only when something is inside the horizon.",
+            "//": "Next calendar event. Renders only when something is within 8h (HORIZON in scripts/waybar-agenda.sh).",
             "enabled": true,
-            "intervalSec": 60,
-            "horizonHours": 8,
-            "maxTitleChars": 20
+            "intervalSec": 60
         },
 
         "todos": {
             "enabled": true,
-            "intervalSec": 60,
-            "windowHours": 24
+            "intervalSec": 60
         },
 
         "updates": {

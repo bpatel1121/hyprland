@@ -15,9 +15,6 @@ import "../components"
 // calendar-lib.sh, truncates the title, and emits the glyph inside its own text
 // (so this chip adds none). It emits class `idle` with empty text when nothing
 // is inside the horizon, which renders as nothing at all — the `.idle` rule.
-//
-// horizonHours is read here for documentation and for the tooltip, but the
-// script owns the real cutoff — CI asserts the two agree.
 ScriptChip {
     script: "waybar-agenda.sh"
     intervalSec: Config.get("agenda", "intervalSec", 60)

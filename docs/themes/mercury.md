@@ -130,8 +130,7 @@ The lock screen and greeter put their stack **left of centre, over pure
 black** rather than centered: the figure is centre-right (x ≈ 40–75% of the
 panel's 16:10 crop, the head at y ≈ 37–60%, the shoulders running off the
 bottom edge), so the other dark themes' centered stack would cross the
-face. At x ≈ 22% (`position = -538` in `hyprlock.conf`, `-root.width *
-0.28` in `sddm/Main.qml`) and vertically centred, the stack spans x 14–30%,
+face. At x ≈ 22% (`position = -538` in `hyprlock.conf`, `stackX=-0.28` in `sddm/theme.conf`) and vertically centred, the stack spans x 14–30%,
 clears the figure by a tenth of the screen, and every pixel under it is the
 black (mean `#000000`, p99.9 = 3) — only the specks, single bright pixels,
 lie there, and at `wallpaper.brightness` 0.7 with the usual 8px blur they go

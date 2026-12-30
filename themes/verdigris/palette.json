@@ -124,7 +124,7 @@
         "fontSize":      18
     },
 
-    "//wallpaper": "Shared by hyprlock.conf (brightness) and sddm/Main.qml (1 - brightness scrim). 0.55 with an 8px blur, the dark themes' resting numbers: the picture is already night, and the lock stack sits over the dark cliff on the left, so it needs no extra dimming.",
+    "//wallpaper": "Shared by hyprlock.conf (brightness) and sddm/theme.conf (1 - brightness scrim). 0.55 with an 8px blur, the dark themes' resting numbers: the picture is already night, and the lock stack sits over the dark cliff on the left, so it needs no extra dimming.",
     "wallpaper": {
         "brightness": 0.55,
         "contrast":   1.05,

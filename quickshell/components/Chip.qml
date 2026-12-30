@@ -57,13 +57,6 @@ Item {
     // their readout tint while their text goes red or gray).
     property color tintColor: root.accent
     property real tintOpacity: Theme.chipOpacity
-    // A full gradient fill and an inset rim, for the one chip the CSS lights up
-    // emissively: the active workspace (`linear-gradient` + `box-shadow: inset
-    // 0 0 0 1px`). A Rectangle border is drawn inside its bounds, which is
-    // exactly what an inset box-shadow with no blur was.
-    property Gradient plateGradient: null
-    property color rimColor: Qt.rgba(0, 0, 0, 0)
-    property real rimWidth: 0
 
     // --- glow ----------------------------------------------------------------
     // `text-shadow: 0 0 <glowRadius>px rgba(<accent>, <glowOpacity>)`. GlowText
@@ -150,9 +143,6 @@ Item {
         // reason (it composites as a black halo on some layer-shell surfaces).
         // An alpha of 0 through withAlpha() is an explicit zero-alpha color.
         color: root.currentTint
-        gradient: root.plateGradient
-        border.width: root.rimWidth
-        border.color: root.rimColor
     }
 
     // Glyph and label are ONE text run so the separator is measured by the font,

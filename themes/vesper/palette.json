@@ -128,7 +128,7 @@
         "fontSize":      18
     },
 
-    "//wallpaper": "Shared by hyprlock.conf (brightness) and sddm/Main.qml (1 - brightness scrim). 0.35 with an 8px blur, deeper than the night themes' resting 0.55: this picture is a lit dusk, not a night, and the lock stack sits over the horizon haze, the brightest band of the sky — at 0.55 dormant type there is 2.6:1; at 0.35 every role under the stack clears its target (hyprlock.conf, LAYOUT NOTE). Dusk going to night, which is what the name says.",
+    "//wallpaper": "Shared by hyprlock.conf (brightness) and sddm/theme.conf (1 - brightness scrim). 0.35 with an 8px blur, deeper than the night themes' resting 0.55: this picture is a lit dusk, not a night, and the lock stack sits over the horizon haze, the brightest band of the sky — at 0.55 dormant type there is 2.6:1; at 0.35 every role under the stack clears its target (hyprlock.conf, LAYOUT NOTE). Dusk going to night, which is what the name says.",
     "wallpaper": {
         "brightness": 0.35,
         "contrast":   1.05,

@@ -104,7 +104,7 @@
         "fontSize":      18
     },
 
-    "//wallpaper": "Shared by hyprlock.conf (brightness) and sddm/Main.qml (1 - brightness scrim).",
+    "//wallpaper": "Shared by hyprlock.conf (brightness) and sddm/theme.conf (1 - brightness scrim).",
     "wallpaper": {
         "brightness": 0.55,
         "contrast":   1.05,

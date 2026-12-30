@@ -58,7 +58,7 @@ greeter keep their stack in the **lower right** rather than centered: the
 figure fills the left and center of the sketch, and the rifle runs on through
 the right third at mid-height, so the stack sits in the clean paper below the
 barrel (`position = 480` and 210px down in `hyprlock.conf`, the same offsets
-as screen fractions in `sddm/Main.qml`). The greeter puts the inputs on a paper card
+as screen fractions in `sddm/theme.conf`). The greeter puts the inputs on a paper card
 (`session`'s tile numbers), the power row on a smaller one (the sketch's paper
 darkens toward its corners, and the violet and red touch states are under
 2.5:1 straight on that hatching), and keeps the `1 - brightness` scrim — at

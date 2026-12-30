@@ -119,7 +119,7 @@
         "fontSize":      18
     },
 
-    "//wallpaper": "Shared by hyprlock.conf (brightness) and sddm/Main.qml (1 - brightness scrim). 0.5 with a 10px blur: the picture is already bright ice, and the lock screen is where the figure is actually seen (the desktop keeps her under the windows), so it is dimmed a touch further than the other dark themes and frosted harder.",
+    "//wallpaper": "Shared by hyprlock.conf (brightness) and sddm/theme.conf (1 - brightness scrim). 0.5 with a 10px blur: the picture is already bright ice, and the lock screen is where the figure is actually seen (the desktop keeps her under the windows), so it is dimmed a touch further than the other dark themes and frosted harder.",
     "wallpaper": {
         "brightness": 0.5,
         "contrast":   1.05,

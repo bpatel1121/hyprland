@@ -85,8 +85,7 @@
                         "enabled":      { "$ref": "#/$defs/enabled" },
                         "persistent":   { "type": "integer", "minimum": 0, "maximum": 10, "description": "Workspaces 1..N always render, dimmed when empty." },
                         "showSpecial":  { "type": "boolean", "description": "Show a glyph for the scratchpad while it is on screen." },
-                        "specialGlyph": { "type": "string" },
-                        "style":        { "enum": ["pills", "numbers"], "description": "pills: a dot per workspace, the active one a lozenge, numbers only on hover. numbers: the original digit stations." }
+                        "specialGlyph": { "type": "string" }
                     },
                     "patternProperties": { "^//": { "$ref": "#/$defs/comment" } },
                     "additionalProperties": false
@@ -120,9 +119,7 @@
                     "type": "object",
                     "properties": {
                         "enabled":       { "$ref": "#/$defs/enabled" },
-                        "intervalSec":   { "$ref": "#/$defs/interval" },
-                        "horizonHours":  { "type": "integer", "minimum": 1, "maximum": 168, "description": "Show nothing further out than this. Mirrors HORIZON in scripts/waybar-agenda.sh." },
-                        "maxTitleChars": { "type": "integer", "minimum": 5, "maximum": 100 }
+                        "intervalSec":   { "$ref": "#/$defs/interval" }
                     },
                     "patternProperties": { "^//": { "$ref": "#/$defs/comment" } },
                     "additionalProperties": false
@@ -131,8 +128,7 @@
                     "type": "object",
                     "properties": {
                         "enabled":     { "$ref": "#/$defs/enabled" },
-                        "intervalSec": { "$ref": "#/$defs/interval" },
-                        "windowHours": { "type": "integer", "minimum": 1, "maximum": 168, "description": "Count todos due within this window. Mirrors --due in scripts/waybar-todos.sh." }
+                        "intervalSec": { "$ref": "#/$defs/interval" }
                     },
                     "patternProperties": { "^//": { "$ref": "#/$defs/comment" } },
                     "additionalProperties": false

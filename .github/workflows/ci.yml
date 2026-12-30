@@ -365,7 +365,7 @@ jobs:
           done
           exit $bad
 
-      # qmllint over the shell AND the two SDDM greeters, which nothing linted
+      # qmllint over the shell AND the two SDDM layouts, which nothing linted
       # before. The two disabled categories are Quickshell's C++-declared types,
       # which static analysis cannot see through (PanelWindow reads as
       # uncreatable, BluetoothAdapter as unresolved) — both work at runtime. The
@@ -381,7 +381,24 @@ jobs:
             quickshell/themes/*.qml quickshell/fx/*.qml
           # The greeters' globals (config, sddm, userModel, sessionModel) are
           # injected by SDDM at runtime and cannot be resolved statically.
-          "$QMLLINT" --unqualified disable themes/*/sddm/Main.qml
+          "$QMLLINT" --unqualified disable sddm/*.qml
+
+      # A key the layout reads but the theme.conf lacks is an undefined color on
+      # the login screen.
+      - name: Every theme.conf has the keys its SDDM layout reads
+        run: |
+          python3 - <<'PY'
+          import configparser, glob, re, sys
+          bad = False
+          for f in sorted(glob.glob('themes/*/sddm/theme.conf')):
+              main = re.search(r'^MainScript=(.+)$', open(f.replace('theme.conf', 'metadata.desktop')).read(), re.M)[1]
+              want = set(re.findall(r'\bconfig\.(\w+)', open(f'sddm/{main}').read())) - {'background'}
+              c = configparser.ConfigParser(interpolation=None); c.optionxform = str; c.read(f)
+              have = set(c['General'])
+              if want != have:
+                  print(f'FAIL {f}: missing {sorted(want - have)}, unread {sorted(have - want)}'); bad = True
+          sys.exit(1 if bad else 0)
+          PY
 
       # The shell is load-bearing now: hyprland.lua must start it, every bind
       # that used to launch wofi/wlogout/swayosd must talk to it, and the IPC

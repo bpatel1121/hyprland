@@ -7,7 +7,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import "../config"
 import "../components"
 
@@ -76,20 +75,7 @@ Scope {
     readonly property int rows: Math.max(1, Math.ceil(menu.buttons.length / menu.columns))
 
     function show() {
-        // Hyprland's focused monitor, resolved to a Quickshell screen by name
-        // (HyprlandMonitor carries no ShellScreen of its own). Falls back to
-        // the first screen when the name matches nothing, which is also what
-        // wlogout did when asked for a monitor it did not have.
-        const focused = Hyprland.focusedMonitor?.name ?? "";
-        const screens = Quickshell.screens;
-        let name = screens.length > 0 ? screens[0].name : "";
-        for (let i = 0; i < screens.length; i++) {
-            if (screens[i].name === focused) {
-                name = focused;
-                break;
-            }
-        }
-        menu.screenName = name;
+        menu.screenName = Config.focusedScreen?.name ?? "";
         menu.focusIndex = 0;
         menu.fadeMs = 150;
         menu.open = true;

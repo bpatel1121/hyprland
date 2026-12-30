@@ -2,6 +2,7 @@ pragma Singleton
 
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 
 // Behavior for this shell, read from quickshell/settings.json.
 //
@@ -42,6 +43,19 @@ Singleton {
     readonly property var leftModules: root.island("left")
     readonly property var centerModules: root.island("center")
     readonly property var rightModules: root.island("right")
+
+    // --- the focused screen --------------------------------------------------
+    // Hyprland's focused monitor as a ShellScreen, joined by output name —
+    // HyprlandMonitor carries no screen reference of its own. First screen
+    // when nothing matches (startup race, or Hyprland's socket not up yet).
+    readonly property var focusedScreen: {
+        const name = Hyprland.focusedMonitor?.name ?? "";
+        const screens = Quickshell.screens;
+        for (let i = 0; i < screens.length; i++)
+            if (screens[i].name === name)
+                return screens[i];
+        return screens[0] ?? null;
+    }
 
     // --- helpers ------------------------------------------------------------
 

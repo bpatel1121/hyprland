@@ -1,33 +1,18 @@
-// Inkwash · light — SDDM greeter
+// The light login screen (SDDM greeter), shared by: graphite, inkwash, manga.
 //
-// The login half of the theme system: same wallpaper, same palette discipline
-// as hyprlock (themes/inkwash/hyprlock.conf) — the GOLD FILIGREE is the frame,
-// the OLIVE INK is the content, the cyan burst is the live color, red appears
-// only on failure. Colors are copied verbatim from the hyprlock input-field so
-// boot -> login -> lock reads as one design.
-//
-// A light greeter, which changes two things the dark ones never had to think
-// about. The scrim is still (1 - brightness) like the others, but at
-// brightness 0.92 that is an 8% ink wash — enough to settle the paper, not
-// enough to grey it. And the login fields sit on a PAPER CARD: ink type
-// straight on the smoke wash reads, but a bare input box on it does not — so
-// the card is the one raised surface, and the inputs are whiter paper on it,
-// exactly the launcher's window/input split.
-//
-// Same upper-left layout as hyprlock, for the same reason: the figure fills
-// the center, his shoulder plate reaches a quarter of the way across below
-// the midline, and the smoke wash is only clear above it — see the LAYOUT
-// NOTE in hyprlock.conf for the measurements. Both offsets are fractions of
-// the screen, not pixel counts, so the stack lands on the same patch of
-// smoke at any resolution or Qt scale SDDM happens to run the greeter at.
+// Everything a theme owns — colors, corners, where the stack sits — comes from
+// its themes/<name>/sddm/theme.conf through SDDM's `config` object; the theme
+// picks this layout with MainScript in its metadata.desktop. Same wallpaper,
+// palette and input geometry as that theme's hyprlock.conf, so boot -> login
+// -> lock reads as one design. Offsets are fractions of the screen so the
+// stack lands on the same patch of picture at any resolution or Qt scale.
 //
 // Deliberately plain Qt Quick: no Qt5Compat.GraphicalEffects (blur/glow),
-// which would add a package dependency and a Qt-version headache for one
-// visual flourish. Nothing here needs it: inkwash is flat ink by design.
+// which would add a package dependency for one visual flourish.
 //
 // Installed system-wide by scripts/sddm-apply.sh (SDDM runs as its own user
 // and cannot read ~/.config). Preview without logging out:
-//   sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/hypr-inkwash
+//   sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/hypr-<name>
 
 import QtQuick 2.15
 import QtQuick.Controls 2.15
@@ -36,46 +21,39 @@ Rectangle {
     id: root
     width: 1920
     height: 1080          // greeter resizes the root item to the real screen
-    color: "#ebe9e5"      // paper — ground, in case the wallpaper fails to load
+    color: root.cGround   // in case the wallpaper fails to load
 
-    // Inkwash roles, same names as palette.json
-    readonly property color cGold:    "#c89a3e"  // frame — the filigree on the armor
-    readonly property color cOlive:   "#3f4d2a"  // readout — the armor's olive ink
-    readonly property color cInk:     "#1c1b14"  // text
-    readonly property color cBurst:   "#286884"  // launcher — the cyan burst, printed to its deep water
-    readonly property color cRed:     "#c0392b"  // urgent — failure only
-    readonly property color cSmoke:   "#8a8a7a"  // dim — quiet type on paper (never on the wash)
-    readonly property color cPaper:   "#ebe9e5"  // ground — the card
-    readonly property color cSheet:   "#f6f5f2"  // surface — the inputs, whiter paper
-    readonly property color cEdge:    "#d6d3cb"  // hairline — resting input edges
-    readonly property string mono:   "JetBrainsMono Nerd Font"
+    // Colors carry the theme's palette.json role names.
+    readonly property color cGround:  config.ground
+    readonly property color cFrame:   config.frame
+    readonly property color cUrgent:  config.urgent
+    readonly property color cDim:     config.dim
+    readonly property color cSurface: config.surface
+    readonly property color cSeam:    config.hairline
+    readonly property string mono:    "JetBrainsMono Nerd Font"
+
+    // The paper tile under the login fields and, with `powerPane`, the power row.
+    readonly property color cardFill: Qt.rgba(root.cGround.r, root.cGround.g, root.cGround.b, Number(config.cardOpacity))
+    readonly property color cardEdge: Qt.rgba(root.cFrame.r, root.cFrame.g, root.cFrame.b, Number(config.cardEdgeOpacity))
 
     // One flag drives the failure state (border + message) so the card never
     // has to re-layout: the message keeps its row and only changes opacity.
     property bool failed: false
 
-    // Center of the whole stack, upper left. -700/1920 and the clock's
-    // 440/1200 lift are the hyprlock offsets as fractions, so the two screens
-    // line up: the clock column is centered 0.36 of the height above center,
-    // the card 0.20 — which puts its password box where hyprlock's input is.
-    readonly property real stackX: -root.width * 0.365
-    readonly property real clockY: -root.height * 0.36
-    readonly property real cardY:  -root.height * 0.20
+    // Fractions of the screen, plus a pixel offset for clock and card.
+    readonly property real stackX: root.width * Number(config.stackX)
+    readonly property real clockY: root.height * Number(config.clockY) + Number(config.clockOffset)
+    readonly property real cardY:  root.height * Number(config.cardY) + Number(config.cardOffset)
 
-    // --- wallpaper, settled like hyprlock (brightness 0.92) ------------------
+    // --- wallpaper
     Image {
         anchors.fill: parent
         source: config.background
         fillMode: Image.PreserveAspectCrop
     }
-    // (1 - 0.92) = 0.08: an ink wash, which is what brightness 0.92 does to
-    // the paper in hyprlock. Ink rather than black so the tint stays in the
-    // painting's own family instead of greying it.
-    Rectangle { anchors.fill: parent; color: "#1c1b14"; opacity: 0.08 }
+    Rectangle { anchors.fill: parent; color: config.scrim; opacity: Number(config.scrimOpacity) }
 
-    // --- clock — olive-ink glyphs on the wash, no glow, same as the lock ----
-    // Everything on the bare wallpaper is an ink: dim and dormant are
-    // smoke-colored and disappear out here. They are for the card only.
+    // --- clock
     Column {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.horizontalCenterOffset: root.stackX
@@ -86,7 +64,7 @@ Rectangle {
         Text {
             id: clockText
             anchors.horizontalCenter: parent.horizontalCenter
-            color: root.cOlive       // olive ink, like the inkwash hyprlock clock
+            color: config.clock
             font.family: root.mono
             font.pixelSize: 96
             font.bold: true
@@ -95,7 +73,7 @@ Rectangle {
         Text {
             id: dateText
             anchors.horizontalCenter: parent.horizontalCenter
-            color: root.cInk
+            color: config.date
             font.family: root.mono
             font.pixelSize: 16
             text: Qt.formatDate(new Date(), "dddd, dd MMMM")
@@ -109,10 +87,7 @@ Rectangle {
         }
     }
 
-    // --- login card — a paper tile, the power menu's numbers -----------------
-    // 8px corners, 1px gold edge at 80%, paper at 95%: session.radius /
-    // borderWidth / borderOpacity / tileOpacity from palette.json, so the card
-    // is the same object as a session tile.
+    // --- login card
     Rectangle {
         id: card
         anchors.horizontalCenter: parent.horizontalCenter
@@ -121,31 +96,28 @@ Rectangle {
         anchors.verticalCenterOffset: root.cardY
         width: panel.width + 48
         height: panel.height + 40
-        radius: 8
-        color: Qt.rgba(root.cPaper.r, root.cPaper.g, root.cPaper.b, 0.95)
+        radius: Number(config.cardRadius)
+        color: root.cardFill
         border.width: 1
-        border.color: Qt.rgba(root.cGold.r, root.cGold.g, root.cGold.b, 0.8)
+        border.color: root.cardEdge
 
-        // mirrors hyprlock's input-field
         Column {
             id: panel
             anchors.centerIn: parent
             spacing: 10
 
-            // username — prefilled with the last user; small and quiet.
-            // 5px corners: the launcher's inputRadius.
             Rectangle {
-                width: 320; height: 34; radius: 5
-                color: root.cSheet
+                width: 320; height: 34; radius: Number(config.inputRadius)
+                color: root.cSurface
                 border.width: 1
-                border.color: userInput.activeFocus ? root.cGold : root.cEdge
+                border.color: userInput.activeFocus ? config.focus : root.cSeam
                 anchors.horizontalCenter: parent.horizontalCenter
                 TextInput {
                     id: userInput
                     anchors.fill: parent
                     anchors.leftMargin: 14; anchors.rightMargin: 14
                     verticalAlignment: TextInput.AlignVCenter
-                    color: root.cSmoke
+                    color: root.cDim
                     font.family: root.mono
                     font.pixelSize: 13
                     text: userModel.lastUser
@@ -154,20 +126,19 @@ Rectangle {
                 }
             }
 
-            // password — 320x52, radius 6, 1px gold rim: hyprlock's numbers
             Rectangle {
                 id: passBox
-                width: 320; height: 52; radius: 6
-                color: root.cSheet
-                border.width: 1
-                border.color: root.failed ? root.cRed : root.cGold
+                width: 320; height: 52; radius: Number(config.passwordRadius)
+                color: root.cSurface
+                border.width: root.failed ? Number(config.failedBorder) : 1
+                border.color: root.failed ? root.cUrgent : root.cFrame
                 anchors.horizontalCenter: parent.horizontalCenter
                 TextInput {
                     id: passInput
                     anchors.fill: parent
                     anchors.leftMargin: 16; anchors.rightMargin: 16
                     verticalAlignment: TextInput.AlignVCenter
-                    color: root.cOlive
+                    color: config.password
                     font.family: root.mono
                     font.pixelSize: 15
                     echoMode: TextInput.Password
@@ -181,7 +152,7 @@ Rectangle {
                     anchors.centerIn: parent
                     visible: passInput.text.length === 0
                     text: "enter password"
-                    color: root.cSmoke
+                    color: root.cDim
                     font.family: root.mono
                     font.pixelSize: 13
                 }
@@ -193,14 +164,15 @@ Rectangle {
                 opacity: root.failed ? 1 : 0
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: "authentication failed"
-                color: root.cRed
+                color: root.cUrgent
                 font.family: root.mono
                 font.pixelSize: 13
+                font.bold: Number(config.failedBold)
             }
         }
     }
 
-    // --- session picker, bottom-left ----------------------------------------
+    // --- session picker
     ComboBox {
         id: sessionBox
         anchors.left: parent.left
@@ -214,22 +186,30 @@ Rectangle {
         font.pixelSize: 12
 
         background: Rectangle {
-            color: root.cSheet; radius: 5
-            border.width: 1; border.color: root.cEdge
+            color: root.cSurface; radius: Number(config.inputRadius)
+            border.width: 1; border.color: root.cSeam
         }
         contentItem: Text {
             leftPadding: 12
             verticalAlignment: Text.AlignVCenter
             text: sessionBox.displayText
-            color: root.cSmoke
+            color: root.cDim
             font: sessionBox.font
         }
     }
 
-    // --- power row, bottom-right (glyphs need the Nerd Font) ----------------
-    // Olive ink at rest, not dormant: these sit on the wash. The burst when
-    // touched — the same lift the launcher gets — and red only for power off.
+    // --- power row
+    Rectangle {
+        anchors.fill: powerRow
+        anchors.margins: -10
+        visible: Number(config.powerPane)
+        radius: Number(config.cardRadius)
+        color: root.cardFill
+        border.width: 1
+        border.color: root.cardEdge
+    }
     Row {
+        id: powerRow
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: 28
@@ -238,27 +218,27 @@ Rectangle {
         Text {
             visible: sddm.canSuspend
             text: "⏾"          // fallback-safe glyph; nerd font shows it fine
-            color: powerSuspend.containsMouse ? root.cBurst : root.cOlive
+            color: powerSuspend.containsMouse ? config.hover : config.power
             font.family: root.mono; font.pixelSize: 20
             MouseArea { id: powerSuspend; anchors.fill: parent; hoverEnabled: true; onClicked: sddm.suspend() }
         }
         Text {
             visible: sddm.canReboot
             text: "↻"
-            color: powerReboot.containsMouse ? root.cBurst : root.cOlive
+            color: powerReboot.containsMouse ? config.hover : config.power
             font.family: root.mono; font.pixelSize: 20
             MouseArea { id: powerReboot; anchors.fill: parent; hoverEnabled: true; onClicked: sddm.reboot() }
         }
         Text {
             visible: sddm.canPowerOff
             text: "⏻"
-            color: powerOff.containsMouse ? root.cRed : root.cOlive
+            color: powerOff.containsMouse ? root.cUrgent : config.power
             font.family: root.mono; font.pixelSize: 20
             MouseArea { id: powerOff; anchors.fill: parent; hoverEnabled: true; onClicked: sddm.powerOff() }
         }
     }
 
-    // --- sddm signals --------------------------------------------------------
+    // --- sddm signals
     Connections {
         target: sddm
         // Clear FIRST, then flag: clearing fires onTextChanged, which resets

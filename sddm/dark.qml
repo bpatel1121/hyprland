@@ -1,20 +1,19 @@
-// Gruvbox · dark — SDDM greeter
+// The dark login screen (SDDM greeter), shared by: cyberpunk, glacier, gruvbox, harbor,
+// mercury, verdigris, vesper.
 //
-// The login half of the theme system: same wallpaper, same palette discipline
-// as hyprlock (themes/gruvbox/hyprlock.conf) — ORANGE is the frame, CREAM is
-// the content, muted sky blue is the readout, red appears only on failure.
-// Colors are copied verbatim from the hyprlock input-field so boot -> login
-// -> lock reads as one design.
+// Everything a theme owns — colors, corners, where the stack sits — comes from
+// its themes/<name>/sddm/theme.conf through SDDM's `config` object; the theme
+// picks this layout with MainScript in its metadata.desktop. Same wallpaper,
+// palette and input geometry as that theme's hyprlock.conf, so boot -> login
+// -> lock reads as one design. Offsets are fractions of the screen so the
+// stack lands on the same patch of picture at any resolution or Qt scale.
 //
 // Deliberately plain Qt Quick: no Qt5Compat.GraphicalEffects (blur/glow),
-// which would add a package dependency and a Qt-version headache for one
-// visual flourish. Nothing here needs it: gruvbox is matte by design, so the
-// greeter has no glow at all — the cyberpunk greeter's raised text style is
-// deliberately absent, exactly as the theme drops it everywhere else.
+// which would add a package dependency for one visual flourish.
 //
 // Installed system-wide by scripts/sddm-apply.sh (SDDM runs as its own user
 // and cannot read ~/.config). Preview without logging out:
-//   sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/hypr-gruvbox
+//   sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/hypr-<name>
 
 import QtQuick 2.15
 import QtQuick.Controls 2.15
@@ -23,47 +22,57 @@ Rectangle {
     id: root
     width: 1920
     height: 1080          // greeter resizes the root item to the real screen
-    color: "#1d2021"      // bg0_h — ground, in case the wallpaper fails to load
+    color: root.cGround   // in case the wallpaper fails to load
 
-    // Gruvbox dark, same names as waybar/style.css
-    readonly property color cOrange: "#fe8019"  // orange — frame
-    readonly property color cBlue:   "#83a598"  // blue — readouts, muted sky
-    readonly property color cRed:    "#fb4934"  // red — failure only
-    readonly property color cGray:   "#928374"  // gray — dormant
-    readonly property color cFg:     "#ebdbb2"  // fg — text
-    readonly property color cInner:  "#282828"  // bg0 — raised surfaces
-    readonly property string mono:  "JetBrainsMono Nerd Font"
+    // Colors carry the theme's palette.json role names.
+    readonly property color cGround:  config.ground
+    readonly property color cFrame:   config.frame
+    readonly property color cUrgent:  config.urgent
+    readonly property color cDormant: config.dormant
+    readonly property color cSurface: config.surface
+    readonly property color cSeam:    config.hairline
+    readonly property string mono:    "JetBrainsMono Nerd Font"
 
-    // --- wallpaper, dimmed like hyprlock (brightness 0.55) ------------------
+    // Centre of the whole stack.
+    readonly property real stackX: root.width * Number(config.stackX)
+    readonly property real stackY: root.height * Number(config.stackY)
+
+    // --- wallpaper
     Image {
         anchors.fill: parent
         source: config.background
         fillMode: Image.PreserveAspectCrop
     }
-    Rectangle { anchors.fill: parent; color: "#1d2021"; opacity: 0.45 }  // bg0_h scrim
+    Rectangle { anchors.fill: parent; color: root.cGround; opacity: Number(config.scrimOpacity) }
 
-    // --- clock — cream glyphs, no glow, same as the lock screen ------------
+    // --- clock
     Column {
         anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenterOffset: root.stackX
         anchors.verticalCenter: parent.verticalCenter
-        anchors.verticalCenterOffset: -140
+        anchors.verticalCenterOffset: -140 + root.stackY
         spacing: 8
 
         Text {
             id: clockText
             anchors.horizontalCenter: parent.horizontalCenter
-            color: root.cFg          // cream, like the gruvbox hyprlock clock
+            color: config.clock
             font.family: root.mono
             font.pixelSize: 96
             font.bold: true
+            style: Number(config.glow) ? Text.Raised : Text.Normal
+            styleColor: Qt.rgba(root.cFrame.r, root.cFrame.g, root.cFrame.b, 128 / 255)
             text: Qt.formatTime(new Date(), "HH:mm")
         }
         Text {
             id: dateText
             anchors.horizontalCenter: parent.horizontalCenter
-            color: root.cGray
+            color: root.cDormant
             font.family: root.mono
             font.pixelSize: 16
+            // Ground outline for type that crosses bright, unblurred picture.
+            style: Number(config.dateOutline) ? Text.Outline : Text.Normal
+            styleColor: root.cGround
             text: Qt.formatDate(new Date(), "dddd, dd MMMM")
         }
     }
@@ -75,27 +84,27 @@ Rectangle {
         }
     }
 
-    // --- login panel — mirrors hyprlock's input-field ------------------------
+    // --- login panel
     Column {
         id: panel
         anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenterOffset: root.stackX
         anchors.verticalCenter: parent.verticalCenter
-        anchors.verticalCenterOffset: 60
+        anchors.verticalCenterOffset: 60 + root.stackY
         spacing: 10
 
-        // username — prefilled with the last user; small and quiet
         Rectangle {
-            width: 320; height: 34; radius: 4
-            color: root.cInner
+            width: 320; height: 34; radius: Number(config.inputRadius)
+            color: root.cSurface
             border.width: 1
-            border.color: userInput.activeFocus ? root.cOrange : "#3c3836"
+            border.color: userInput.activeFocus ? root.cFrame : root.cSeam
             anchors.horizontalCenter: parent.horizontalCenter
             TextInput {
                 id: userInput
                 anchors.fill: parent
                 anchors.leftMargin: 14; anchors.rightMargin: 14
                 verticalAlignment: TextInput.AlignVCenter
-                color: root.cGray
+                color: root.cDormant
                 font.family: root.mono
                 font.pixelSize: 13
                 text: userModel.lastUser
@@ -104,20 +113,19 @@ Rectangle {
             }
         }
 
-        // password — 320x52, radius 4, 2px orange border: hyprlock's numbers
         Rectangle {
             id: passBox
-            width: 320; height: 52; radius: 4
-            color: root.cInner
+            width: 320; height: 52; radius: Number(config.passwordRadius)
+            color: root.cSurface
             border.width: 2
-            border.color: failText.visible ? root.cRed : root.cOrange
+            border.color: failText.visible ? root.cUrgent : root.cFrame
             anchors.horizontalCenter: parent.horizontalCenter
             TextInput {
                 id: passInput
                 anchors.fill: parent
                 anchors.leftMargin: 16; anchors.rightMargin: 16
                 verticalAlignment: TextInput.AlignVCenter
-                color: root.cFg
+                color: config.password
                 font.family: root.mono
                 font.pixelSize: 15
                 echoMode: TextInput.Password
@@ -131,7 +139,7 @@ Rectangle {
                 anchors.centerIn: parent
                 visible: passInput.text.length === 0
                 text: "enter password"
-                color: root.cGray
+                color: root.cDormant
                 font.family: root.mono
                 font.pixelSize: 13
                 opacity: 0.7
@@ -143,13 +151,15 @@ Rectangle {
             visible: false
             anchors.horizontalCenter: parent.horizontalCenter
             text: "authentication failed"
-            color: root.cRed
+            color: root.cUrgent
             font.family: root.mono
             font.pixelSize: 13
+            style: Number(config.failOutline) ? Text.Outline : Text.Normal
+            styleColor: root.cGround
         }
     }
 
-    // --- session picker, bottom-left ----------------------------------------
+    // --- session picker
     ComboBox {
         id: sessionBox
         anchors.left: parent.left
@@ -163,20 +173,31 @@ Rectangle {
         font.pixelSize: 12
 
         background: Rectangle {
-            color: root.cInner; radius: 4
-            border.width: 1; border.color: "#3c3836"
+            color: root.cSurface; radius: Number(config.inputRadius)
+            border.width: 1; border.color: root.cSeam
         }
         contentItem: Text {
             leftPadding: 12
             verticalAlignment: Text.AlignVCenter
             text: sessionBox.displayText
-            color: root.cGray
+            color: root.cDormant
             font: sessionBox.font
         }
     }
 
-    // --- power row, bottom-right (glyphs need the Nerd Font) ----------------
+    // --- power row
+    Rectangle {
+        anchors.fill: powerRow
+        anchors.margins: -10
+        visible: Number(config.powerPane)
+        radius: 12
+        color: root.cSurface
+        opacity: 0.85
+        border.width: 1
+        border.color: root.cSeam
+    }
     Row {
+        id: powerRow
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: 28
@@ -185,32 +206,34 @@ Rectangle {
         Text {
             visible: sddm.canSuspend
             text: "⏾"          // fallback-safe glyph; nerd font shows it fine
-            color: powerSuspend.containsMouse ? root.cBlue : root.cGray
+            color: powerSuspend.containsMouse ? config.hover : root.cDormant
             font.family: root.mono; font.pixelSize: 20
             MouseArea { id: powerSuspend; anchors.fill: parent; hoverEnabled: true; onClicked: sddm.suspend() }
         }
         Text {
             visible: sddm.canReboot
             text: "↻"
-            color: powerReboot.containsMouse ? root.cBlue : root.cGray
+            color: powerReboot.containsMouse ? config.hover : root.cDormant
             font.family: root.mono; font.pixelSize: 20
             MouseArea { id: powerReboot; anchors.fill: parent; hoverEnabled: true; onClicked: sddm.reboot() }
         }
         Text {
             visible: sddm.canPowerOff
             text: "⏻"
-            color: powerOff.containsMouse ? root.cRed : root.cGray
+            color: powerOff.containsMouse ? root.cUrgent : root.cDormant
             font.family: root.mono; font.pixelSize: 20
             MouseArea { id: powerOff; anchors.fill: parent; hoverEnabled: true; onClicked: sddm.powerOff() }
         }
     }
 
-    // --- sddm signals --------------------------------------------------------
+    // --- sddm signals
     Connections {
         target: sddm
+        // Clear FIRST, then show: clearing fires onTextChanged, which hides
+        // the message — in the other order it is wiped the instant it appears.
         function onLoginFailed() {
-            failText.visible = true
             passInput.text = ""
+            failText.visible = true
             passInput.forceActiveFocus()
         }
         function onLoginSucceeded() { }

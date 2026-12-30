@@ -5,6 +5,7 @@
 # "Chip is not a type".
 Chip 1.0 Chip.qml
 ScriptChip 1.0 ScriptChip.qml
+UpdateChip 1.0 UpdateChip.qml
 GlowText 1.0 GlowText.qml
 Texture 1.0 Texture.qml
 IslandGlow 1.0 IslandGlow.qml

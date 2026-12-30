@@ -9,14 +9,18 @@ switch):
 sudo ~/.config/hypr/scripts/sddm-apply.sh
 ```
 
-That copies `themes/current/sddm/` plus the theme's wallpaper into
-`/usr/share/sddm/themes/hypr-<name>` and points SDDM at it via a drop-in in
+That installs every theme's greeter into `/usr/share/sddm/themes/hypr-<name>`
+and points SDDM at the active one via a drop-in in
 `/etc/sddm.conf.d/` — `/etc/sddm.conf` itself is never touched. Preview it
 without logging out:
 
 ```
 sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/hypr-cyberpunk
 ```
+
+Two layouts are shared by all themes, `sddm/dark.qml` and `sddm/light.qml`. What
+a theme owns is `themes/<name>/sddm/theme.conf` (its colors, corners and where
+the stack sits) and `metadata.desktop`, whose `MainScript` picks the layout.
 
 The greeter mirrors hyprlock — same wallpaper (dimmed the same amount), same
 input-field geometry and colors, pink frame / cyan content / red only on

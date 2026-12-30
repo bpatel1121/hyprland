@@ -109,7 +109,7 @@ cliff** rather than centered: the castle fills the right half of the picture
 (x ≈ 55–85%), the dragon is top-centre-right, the gargoyles top-left, and the
 bridge and the lit water are bottom-centre, so the other dark themes'
 centered clock would cross the gate's light. At x ≈ 20% (`position = -570`
-in `hyprlock.conf`, `-root.width * 0.3` in `sddm/Main.qml`), vertically
+in `hyprlock.conf`, `stackX=-0.3` in `sddm/theme.conf`), vertically
 centred, the whole stack sits over the dark cliff face, where nothing is lit:
 measured over the dimmed, blurred picture, the clock (`readout`) holds
 12.7:1 everywhere in its box, the date (`dormant`) 6.0:1, `locked` 5.9:1,

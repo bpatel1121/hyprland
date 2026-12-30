@@ -93,7 +93,7 @@ rather than centered: the figure stands left of centre (her body at x 12–36%,
 the arm with the can reaching 49%), and the skyline fills the band where the
 other dark themes' centered clock would land, so the whole stack moves right
 and a little down (`position = 230` and 210px down in `hyprlock.conf`,
-`root.width * 0.12` and `root.height * 0.2` in `sddm/Main.qml`) and crosses
+`stackX=0.12` and `stackY=0.2` in `sddm/theme.conf`) and crosses
 only dark water and the railing in front of it — clear of her, the skyline,
 the lamp and the lit pavement. The greeter, which cannot blur, outlines the
 date and the failure line in the ground so the railing's lit edges never

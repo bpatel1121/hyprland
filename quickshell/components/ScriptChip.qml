@@ -15,8 +15,8 @@ import "../config"
 // checkupdates retry logic and the cava framing all stay in one place,
 // still covered by shellcheck in CI — their name is history, not a dependency.
 //
-// `class` is the whole styling protocol: the scripts already emit pending /
-// overdue / zero / idle, and Theme.classColor() maps those onto roles.
+// `class` is the whole styling protocol: the scripts emit pending / overdue /
+// zero / idle, and each module picks its colors from `stateClass`.
 Chip {
     id: root
 
@@ -54,11 +54,6 @@ Chip {
     property string stateClass: ""
 
     label: root.rawText
-    accent: Theme.classColor(root.stateClass)
-
-    // A chip whose script has never produced output yet stays invisible rather
-    // than flashing a placeholder.
-    property bool everRead: false
 
     // Re-run the emitter now, ahead of its interval. This is the replacement
     // for waybar's `signal` mechanism (`pkill -RTMIN+8 waybar` after a pacman
@@ -113,8 +108,6 @@ Chip {
                 const trimmed = line.trim();
                 if (trimmed === "")
                     return;
-
-                root.everRead = true;
 
                 // Plain text rather than JSON is tolerated: it is what a future
                 // script that skips waybar-lib.sh would emit, and treating it as

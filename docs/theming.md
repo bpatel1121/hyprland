@@ -180,7 +180,7 @@ not a role in it cannot appear on them (the QML holds no hex literal outside
 `Theme.qml`'s fallbacks). The files that still carry their own hex
 literals are the ones belonging to other programs: `theme.lua` (Hyprland's
 borders and shadow), `gtk/gtk.css`, `swaync/style.css`, `hyprlock.conf`,
-`sddm/Main.qml`, `wezterm/colors.lua`, `starship.toml`, `btop/theme.theme`,
+`sddm/theme.conf`, `wezterm/colors.lua`, `starship.toml`, `btop/theme.theme`,
 `cava/config`, `fastfetch/config.jsonc` and `nvim.lua`. Each is hand-tuned to
 its program's own quirks; generating them from the palette would mean rewriting
 a dozen files for a vocabulary most of their formats cannot express. The

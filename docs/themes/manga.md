@@ -117,7 +117,7 @@ page** rather than centered: the figure stands right of centre (x ≈ 70–94%
 of the panel's 16:10 crop, a stray line to 98%, y ≈ 19–97%), so the dark
 themes' centered stack would cross her blades and graphite's lower-right one
 her skirt. At x ≈ 25% (`position = -480` in `hyprlock.conf`,
-`-root.width * 0.25` in `sddm/Main.qml`) and vertically centred, the stack
+`stackX=-0.25` in `sddm/theme.conf`) and vertically centred, the stack
 spans x 17–33%, clears her by more than a third of the screen, and every
 pixel under it is the paper (`#f6f6f6`, measured). `wallpaper.brightness` is
 0.95 — graphite's reasoning, dimming paper makes slate, and this page is

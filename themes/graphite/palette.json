@@ -115,7 +115,7 @@
         "fontSize":      18
     },
 
-    "//wallpaper": "Shared by hyprlock.conf (brightness) and sddm/Main.qml (1 - brightness scrim). 0.92, not 0.55: the picture is near-white paper, and the dark themes' dim would turn it to slate — the lock and the greeter are read with ink on paper, not cream on dusk.",
+    "//wallpaper": "Shared by hyprlock.conf (brightness) and sddm/theme.conf (1 - brightness scrim). 0.92, not 0.55: the picture is near-white paper, and the dark themes' dim would turn it to slate — the lock and the greeter are read with ink on paper, not cream on dusk.",
     "wallpaper": {
         "brightness": 0.92,
         "contrast":   1.0,

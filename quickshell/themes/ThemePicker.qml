@@ -182,7 +182,7 @@ Scope {
 
     // --- open / close --------------------------------------------------------
     function show() {
-        root.targetScreen = root.focusedScreen();
+        root.targetScreen = Config.focusedScreen;
         input.text = "";
         // Set while still hidden, so the move is instant (see the view's
         // highlightMoveDuration) and the caption swaps without a fade.
@@ -201,18 +201,6 @@ Scope {
     function hide() {
         root.fadeMs = 120;
         root.shown = false;
-    }
-
-    // Hyprland's focused monitor as a ShellScreen, joined by output name —
-    // HyprlandMonitor carries no screen reference of its own. First screen
-    // when nothing matches (startup race, or Hyprland's socket not up yet).
-    function focusedScreen() {
-        const name = Hyprland.focusedMonitor?.name ?? "";
-        const screens = Quickshell.screens;
-        for (let i = 0; i < screens.length; i++)
-            if (screens[i].name === name)
-                return screens[i];
-        return screens.length > 0 ? screens[0] : null;
     }
 
     // Previous / next, wrapping at either end.

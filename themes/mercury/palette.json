@@ -127,7 +127,7 @@
         "fontSize":      18
     },
 
-    "//wallpaper": "Shared by hyprlock.conf (brightness) and sddm/Main.qml (1 - brightness scrim). 0.7, above the night themes' resting 0.55: black does not need dimming — a black pixel at any brightness is still off — and what dims is the figure's highlights, a little, so the lock reads as the metal under lower light rather than a greyed photo. The stack sits over pure black either way (hyprlock.conf, LAYOUT NOTE).",
+    "//wallpaper": "Shared by hyprlock.conf (brightness) and sddm/theme.conf (1 - brightness scrim). 0.7, above the night themes' resting 0.55: black does not need dimming — a black pixel at any brightness is still off — and what dims is the figure's highlights, a little, so the lock reads as the metal under lower light rather than a greyed photo. The stack sits over pure black either way (hyprlock.conf, LAYOUT NOTE).",
     "wallpaper": {
         "brightness": 0.7,
         "contrast":   1.0,

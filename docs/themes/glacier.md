@@ -59,8 +59,8 @@ getting brighter rather than warmer, because a loud song is not an alert.
 The lock screen and greeter keep their stack in the **lower third** rather
 than centered: the figure sits dead center, and the other dark themes'
 centered clock would land across her chest and the input across her lap, so
-the whole stack moves down (210px in `hyprlock.conf`, `root.height * 0.2` in
-`sddm/Main.qml`) and crosses only her legs and the ice floor, leaving the cap,
+the whole stack moves down (210px in `hyprlock.conf`, `stackY=0.2` in
+`sddm/theme.conf`) and crosses only her legs and the ice floor, leaving the cap,
 the face and the hair clear. The greeter's power row sits on a frosted pane
 (deep ice at 0.85, the notification card's numbers) because its corner is the
 lit floor, where dormant type is 1.6:1 even at half brightness. Both keep the
