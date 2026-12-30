@@ -14,6 +14,7 @@ file; it grew past the point where a reader could find anything in it.
 | [Power menu](power.md) | what the tiles run, and setting up hibernation |
 | [Plugins](plugins.md) | the hyprpm steps, done by hand on purpose |
 | [QML migration](qml-migration.md) | the Quickshell shell: what was moved, what deliberately was not |
+| [Future fixes](future-fixes.md) | known problems, not fixed yet |
 
 ## Themes
 
