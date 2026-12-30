@@ -266,7 +266,8 @@
                                     "glyph":       { "type": "string", "description": "Nerd Font glyph drawn before the label." },
                                     "label":       { "type": "string" },
                                     "key":         { "type": "string", "minLength": 1, "maxLength": 1, "description": "The key that triggers this tile while the menu is open." },
-                                    "action":      { "type": "string", "description": "Run with `sh -c` after the menu closes." },
+                                    "action":      { "type": "string", "description": "Run with `sh -c` after the menu closes, by scripts/session-action.sh." },
+                                    "capability":  { "enum": ["CanSuspend", "CanHibernate", "CanReboot", "CanPowerOff"], "description": "logind query that must not answer `na` or `no`; omit for actions that are always possible." },
                                     "destructive": { "type": "boolean", "description": "Light the tile `urgent` on hover instead of `readout`." }
                                 },
                                 "additionalProperties": false

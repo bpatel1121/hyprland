@@ -130,14 +130,14 @@
         },
 
         "session": {
-            "//": "Transcribed from the old wlogout/layout, in order. `destructive` tiles light red on hover instead of the readout color.",
+            "//": "Transcribed from the old wlogout/layout, in order. `destructive` tiles light red on hover instead of the readout color. `capability` is the logind query that says whether this machine can do it.",
             "buttons": [
                 { "id": "lock",      "glyph": "󰌾", "label": "lock",      "key": "l", "action": "hyprlock" },
-                { "id": "logout",    "glyph": "󰍃", "label": "logout",    "key": "e", "action": "hyprctl dispatch exit" },
-                { "id": "suspend",   "glyph": "󰒲", "label": "suspend",   "key": "u", "action": "systemctl suspend" },
-                { "id": "hibernate", "glyph": "󰜗", "label": "hibernate", "key": "h", "action": "systemctl hibernate" },
-                { "id": "reboot",    "glyph": "󰜉", "label": "reboot",    "key": "r", "action": "systemctl reboot",   "destructive": true },
-                { "id": "shutdown",  "glyph": "󰐥", "label": "shutdown",  "key": "s", "action": "systemctl poweroff", "destructive": true }
+                { "id": "logout",    "glyph": "󰍃", "label": "logout",    "key": "e", "action": "if command -v hyprshutdown >/dev/null; then hyprshutdown; else hyprctl dispatch 'hl.dsp.exit()'; fi" },
+                { "id": "suspend",   "glyph": "󰒲", "label": "suspend",   "key": "u", "action": "systemctl suspend",   "capability": "CanSuspend" },
+                { "id": "hibernate", "glyph": "󰜗", "label": "hibernate", "key": "h", "action": "systemctl hibernate", "capability": "CanHibernate" },
+                { "id": "reboot",    "glyph": "󰜉", "label": "reboot",    "key": "r", "action": "systemctl reboot",    "capability": "CanReboot",   "destructive": true },
+                { "id": "shutdown",  "glyph": "󰐥", "label": "shutdown",  "key": "s", "action": "systemctl poweroff",  "capability": "CanPowerOff", "destructive": true }
             ]
         }
     }

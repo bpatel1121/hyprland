@@ -11,6 +11,7 @@ file; it grew past the point where a reader could find anything in it.
 | [The calendar](calendar.md) | khal + todoman, and the alert daemon |
 | [Notifications & OSD](notifications.md) | swaync; the OSD is the shell's |
 | [Login screen](sddm.md) | the SDDM greeter, and installing it |
+| [Power menu](power.md) | what the tiles run, and setting up hibernation |
 | [Plugins](plugins.md) | the hyprpm steps, done by hand on purpose |
 | [QML migration](qml-migration.md) | the Quickshell shell: what was moved, what deliberately was not |
 

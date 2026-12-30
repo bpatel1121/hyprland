@@ -26,7 +26,9 @@ scripts/
 ├── waybar-agenda.sh            next-event chip for the bar
 ├── todo-menu.sh                todoman list, floating (SUPER+SHIFT+A)
 ├── waybar-todos.sh             due-soon todo chip for the bar
+├── session-action.sh           runs a power-menu tile and reports what went wrong
 ├── sddm-apply.sh               install the theme's SDDM greeter (sudo, see below)
+tests/                          behavior tests for the scripts (CI runs them on Arch)
 sddm/                           the two login layouts, dark.qml and light.qml
 themes/
 ├── current -> <theme>          relative symlink — the single source of truth
@@ -82,6 +84,9 @@ restarted on a switch: its file watchers follow the inode `current` resolved to
 when it started, so repointing the symlink is invisible to them, and the last
 line of `theme-apply.sh` is one `qs ipc … call theme reload` that makes every
 surface re-read both files.
+
+A file or link of your own at one of those places is moved to `<name>.pre-hypr`
+before it is first replaced, never overwritten.
 
 Theming reaches outside Hyprland too. `theme-apply.sh` links the theme's
 `gtk/` into both `~/.config/gtk-3.0` and `~/.config/gtk-4.0` and then drives

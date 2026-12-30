@@ -12,6 +12,17 @@ set -uo pipefail
 # have it. Create it on first run so the repo works out of the box.
 [ -e "$CUR" ] || ln -sfn cyberpunk "$CUR"
 
+# keep <path> — move a file or link this repo does not own to <path>.pre-hypr
+# before it is first replaced. Numbered: an older backup is renamed, never lost.
+keep() {
+    [ -e "$1" ] || [ -L "$1" ] || return 0
+    case "$(readlink -- "$1")" in "$HYPR"/*) return 0 ;; esac
+    mv -T --backup=numbered -- "$1" "$1.pre-hypr" && return 0
+    notify-send -u critical "Theme" "Could not back up $1 — left as it is" 2>/dev/null
+    return 1
+}
+link() { keep "$2" && ln -sfn "$1" "$2"; }   # link <target> <path>
+
 # --- First: the two surfaces that recolor instantly -----------------------------
 # The shell and open terminals both re-read their colors in well under a second,
 # so they go before anything that can block (the wallpaper daemon handshake and
@@ -97,8 +108,11 @@ hyprctl setcursor "$cursor" 24 >/dev/null 2>&1 || true
 hyprctl keyword env XCURSOR_THEME,"$cursor" >/dev/null 2>&1 || true
 hyprctl keyword env HYPRCURSOR_THEME,"$cursor" >/dev/null 2>&1 || true
 mkdir -p "$HOME/.icons/default"
-printf '[Icon Theme]\nName=default\nComment=managed by hypr/scripts/theme-apply.sh\nInherits=%s\n' \
-    "$cursor" > "$HOME/.icons/default/index.theme"
+index="$HOME/.icons/default/index.theme"
+if grep -qs '^Comment=managed by hypr/scripts/theme-apply.sh$' "$index" || keep "$index"; then
+    printf '[Icon Theme]\nName=default\nComment=managed by hypr/scripts/theme-apply.sh\nInherits=%s\n' \
+        "$cursor" > "$index"
+fi
 
 # --- Wallpaper -------------------------------------------------------------
 # Prefer swww/awww: it cross-fades between wallpapers, which is what makes a
@@ -140,8 +154,8 @@ fi
 # the style is per-theme. Reload config then style on switch.
 if [ -f "$CUR/swaync/style.css" ]; then
     mkdir -p "$HOME/.config/swaync"
-    ln -sfn "$HYPR/swaync/config.json" "$HOME/.config/swaync/config.json"
-    ln -sfn "$CUR/swaync/style.css"    "$HOME/.config/swaync/style.css"
+    link "$HYPR/swaync/config.json" "$HOME/.config/swaync/config.json"
+    link "$CUR/swaync/style.css"    "$HOME/.config/swaync/style.css"
     # CSS reload only — NEVER `swaync-client -R` here: the config is shared
     # across themes (nothing to reload), and swaync's config reload re-adds
     # the mpris player card without clearing the old one, so every theme
@@ -154,7 +168,7 @@ fi
 # per the README's promise that everything but theme.lua degrades gracefully.
 if [ -f "$CUR/cava/config" ]; then
     mkdir -p "$HOME/.config/cava"
-    ln -sfn "$CUR/cava/config" "$HOME/.config/cava/config"
+    link "$CUR/cava/config" "$HOME/.config/cava/config"
     # cava reloads its config on SIGUSR1 — no need to restart a running one.
     # Only the standalone visualizer, though: the bar's soundwave runs its own
     # cava from a temp config that scripts/waybar-cava.sh deletes after the
@@ -167,18 +181,18 @@ fi
 
 if [ -f "$CUR/fastfetch/config.jsonc" ]; then
     mkdir -p "$HOME/.config/fastfetch"
-    ln -sfn "$CUR/fastfetch/config.jsonc" "$HOME/.config/fastfetch/config.jsonc"
+    link "$CUR/fastfetch/config.jsonc" "$HOME/.config/fastfetch/config.jsonc"
 fi
 
 if [ -f "$CUR/starship.toml" ]; then
-    ln -sfn "$CUR/starship.toml" "$HOME/.config/starship.toml"
+    link "$CUR/starship.toml" "$HOME/.config/starship.toml"
 fi
 
 # lazygit reads its config at startup only — open instances keep the old
 # colors until relaunched. That's fine; it's a transient surface.
 if [ -f "$CUR/lazygit/config.yml" ]; then
     mkdir -p "$HOME/.config/lazygit"
-    ln -sfn "$CUR/lazygit/config.yml" "$HOME/.config/lazygit/config.yml"
+    link "$CUR/lazygit/config.yml" "$HOME/.config/lazygit/config.yml"
 fi
 
 # btop reads its theme by NAME from btop.conf. Link every theme in under one
@@ -188,7 +202,7 @@ fi
 # to btop. theme_background off lets the terminal's own pane show through.
 if [ -f "$CUR/btop/theme.theme" ]; then
     mkdir -p "$HOME/.config/btop/themes"
-    ln -sfn "$CUR/btop/theme.theme" "$HOME/.config/btop/themes/current.theme"
+    link "$CUR/btop/theme.theme" "$HOME/.config/btop/themes/current.theme"
     conf="$HOME/.config/btop/btop.conf"
     [ -f "$conf" ] || : > "$conf"
     for kv in 'color_theme = "current"' 'theme_background = False'; do
@@ -209,8 +223,8 @@ fi
 if [ -d "$CUR/gtk" ]; then
     mkdir -p "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0"
     for d in gtk-3.0 gtk-4.0; do
-        [ -f "$CUR/gtk/gtk.css" ]      && ln -sfn "$CUR/gtk/gtk.css"      "$HOME/.config/$d/gtk.css"
-        [ -f "$CUR/gtk/settings.ini" ] && ln -sfn "$CUR/gtk/settings.ini" "$HOME/.config/$d/settings.ini"
+        [ -f "$CUR/gtk/gtk.css" ]      && link "$CUR/gtk/gtk.css"      "$HOME/.config/$d/gtk.css"
+        [ -f "$CUR/gtk/settings.ini" ] && link "$CUR/gtk/settings.ini" "$HOME/.config/$d/settings.ini"
     done
 
     # Polarity-aware: the theme's declared polarity picks the GTK theme, icon

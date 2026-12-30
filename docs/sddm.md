@@ -29,6 +29,12 @@ no Qt5Compat/GraphicalEffects dependency. One caveat: Qt decodes the `.webp`
 wallpaper only with `qt6-imageformats` installed (the script warns if it's
 missing). A theme without an `sddm/` dir simply leaves the login screen alone.
 
+Each greeter is built aside and swapped in whole, so a failed install leaves the
+previous one in place. Only the two layouts, `metadata.desktop`, `theme.conf` and
+the wallpaper are installed, and links are refused: the script runs as root and
+everything it installs is world-readable. `Current=` changes only when the active
+theme's greeter was installed by that same run.
+
 ---
 
 [← docs index](README.md) · [repo root](../README.md)

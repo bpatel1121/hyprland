@@ -16,7 +16,7 @@ next=$(printf '%s\n' "$events" | awk -F'|' -v now="$now" '$1 >= now - 90 { print
 
 [ -n "$next" ] || { wb_emit "" idle; exit 0; }
 
-IFS='|' read -r epoch _lead title <<< "$next"
+IFS='|' read -r epoch _lead _uid title <<< "$next"
 delta=$(( epoch - now ))
 [ "$delta" -le "$HORIZON" ] || { wb_emit "" idle; exit 0; }
 
@@ -33,7 +33,7 @@ fi
 
 # Real newlines here; wb_emit folds them into the \n escape waybar renders as
 # line breaks. Command substitution eats the trailing one.
-tooltip=$(printf '%s\n' "$events" | head -n 6 | while IFS='|' read -r e _l t; do
+tooltip=$(printf '%s\n' "$events" | head -n 6 | while IFS='|' read -r e _l _u t; do
     printf '%s  %s\n' "$(date -d "@$e" '+%a %H:%M')" "$t"
 done)
 

@@ -53,6 +53,7 @@ session locks at 10, the screen sleeps at 15. `hyprsunset` warms the screen to
 | [The calendar](docs/calendar.md) | khal + todoman, and the alert daemon |
 | [Notifications & OSD](docs/notifications.md) | swaync; the OSD is the shell's |
 | [Login screen](docs/sddm.md) | the SDDM greeter, and installing it |
+| [Power menu](docs/power.md) | what the tiles run, and setting up hibernation |
 | [Plugins](docs/plugins.md) | the hyprpm steps, done by hand on purpose |
 | [QML migration](docs/qml-migration.md) | the Quickshell shell: what was moved, what deliberately was not |
 | **Themes** | [cyberpunk](docs/themes/cyberpunk.md) · [gruvbox](docs/themes/gruvbox.md) · [glacier](docs/themes/glacier.md) · [harbor](docs/themes/harbor.md) · [verdigris](docs/themes/verdigris.md) · [vesper](docs/themes/vesper.md) · [mercury](docs/themes/mercury.md) (black and white) · [graphite](docs/themes/graphite.md) (light) · [inkwash](docs/themes/inkwash.md) (light) · [manga](docs/themes/manga.md) (light, black and white) |

@@ -74,7 +74,31 @@ Scope {
     readonly property int columns: 3
     readonly property int rows: Math.max(1, Math.ceil(menu.buttons.length / menu.columns))
 
+    // logind's answer per capability ("CanHibernate" -> "na"), asked on every
+    // open. Only dims tiles; session-action.sh asks again before acting.
+    property var capabilities: ({})
+
+    function unavailable(button) {
+        return ["na", "no"].includes(menu.capabilities[button.capability]);
+    }
+
+    Process {
+        id: capabilityQuery
+        command: ["bash", Paths.script("session-action.sh"), "can"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const answers = {};
+                for (const line of this.text.trim().split("\n")) {
+                    const [capability, answer] = line.split(" ");
+                    answers[capability] = answer;
+                }
+                menu.capabilities = answers;
+            }
+        }
+    }
+
     function show() {
+        capabilityQuery.running = true;
         menu.screenName = Config.focusedScreen?.name ?? "";
         menu.focusIndex = 0;
         menu.fadeMs = 150;
@@ -94,7 +118,8 @@ Scope {
         if (!b || !b.action)
             return;
         menu.hide();
-        Quickshell.execDetached(["sh", "-c", String(b.action)]);
+        Quickshell.execDetached(["bash", Paths.script("session-action.sh"), "run",
+            String(b.label), String(b.capability ?? ""), String(b.action)]);
     }
 
     // Arrow keys walk the grid the way GTK's directional keynav did: clamped
@@ -360,6 +385,7 @@ Scope {
                                 id: tile
                                 anchors.fill: parent
                                 anchors.margins: 12   // button { margin: 12px }
+                                opacity: menu.unavailable(cell.modelData) ? 0.4 : 1
 
                                 radius: Theme.sessionRadius
                                 // button { background-color: rgba(surface, 0.92) };

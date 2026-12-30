@@ -23,12 +23,12 @@ flock -n 9 || exit 0
 fails=0
 while :; do
     now=$(date +%s)
-    while IFS='|' read -r epoch lead title; do
+    while IFS='|' read -r epoch lead uid title; do
         [ -n "${epoch:-}" ] || continue
         t_lead=$(( epoch - lead * 60 ))
         # lead alert window: the minute containing t_lead
         if [ "$now" -ge "$t_lead" ] && [ "$now" -lt $(( t_lead + 60 )) ]; then
-            key="$epoch:$lead:lead"
+            key="$epoch:$lead:lead:$uid"
             if ! grep -qxF "$key" "$FIRED"; then
                 notify-send -t 15000 "󰃭  $title" "in $lead minutes" 2>/dev/null \
                     && echo "$key" >> "$FIRED" || fails=$(( fails + 1 ))
@@ -36,7 +36,7 @@ while :; do
         fi
         # at-event alert window
         if [ "$now" -ge "$epoch" ] && [ "$now" -lt $(( epoch + 60 )) ]; then
-            key="$epoch:now"
+            key="$epoch:now:$uid"
             if ! grep -qxF "$key" "$FIRED"; then
                 notify-send -t 20000 "󰃭  $title" "now" 2>/dev/null \
                     && echo "$key" >> "$FIRED" || fails=$(( fails + 1 ))

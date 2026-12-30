@@ -9,6 +9,20 @@ on:
 # are otherwise only visible as "the bar module silently vanished" or "the
 # cursor quietly stopped switching" on a live desktop.
 jobs:
+  # What the scripts DO, on the distro they run on: Ubuntu has no Qt 6 greeter.
+  # The container is throwaway, so the SDDM installer runs for real, as root.
+  behavior:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Install the greeter
+        run: pacman -Syu --noconfirm --needed git python sddm qt6-declarative qt6-imageformats ttf-dejavu
+      - uses: actions/checkout@v4
+      - name: Power menu, theme switch, calendar
+        run: tests/scripts.sh
+      - name: SDDM install and greeter load
+        run: THROWAWAY=1 tests/sddm.sh
+
   validate:
     runs-on: ubuntu-latest
     steps:
@@ -33,7 +47,7 @@ jobs:
       # Default severity, deliberately: -S warning used to hide the SC2012
       # `ls | head` findings that this repo actually had.
       - name: Shellcheck all scripts
-        run: shellcheck -x -P scripts scripts/*.sh
+        run: shellcheck -x -P scripts scripts/*.sh tests/*.sh
 
       # `scripts/*-lib.sh` is sourced-only and ships 644; everything else is an
       # entry point and ships 755. Read from the INDEX, not the filesystem —

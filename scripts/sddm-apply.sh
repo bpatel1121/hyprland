@@ -12,7 +12,8 @@
 # SUPER+T survivable: every greeter is already on disk, so re-running this
 # after a switch only rewrites one line in the drop-in. A theme without an
 # sddm/ dir is skipped, per the repo's rule that everything but theme.lua
-# degrades gracefully.
+# degrades gracefully. One that fails keeps its previous greeter, and the exit
+# status says so.
 set -euo pipefail
 
 # Repo root from the script's own location — NOT $HOME, which is /root under
@@ -23,75 +24,103 @@ CUR="$REPO/themes/current"
 [ "$(id -u)" -eq 0 ] || { echo "needs root: sudo $0" >&2; exit 1; }
 [ -d "$CUR" ] || { echo "no active theme (themes/current missing)" >&2; exit 1; }
 
-# install_greeter <theme-dir> — copy the shared layouts and one theme's sddm/
-# into /usr/share.
-install_greeter() {
-    local src="$1" name dest wall
-    name="hypr-$(basename "$src")"
+THEMES=/usr/share/sddm/themes
+active="$(basename "$(readlink -f "$CUR")")"
+mkdir -p "$THEMES"
 
-    if [ ! -d "$src/sddm" ]; then
-        echo "$name: no sddm/ dir — skipped"
-        return 0
-    fi
+# install_greeter <theme-dir> — build one greeter in a staging directory, then
+# swap it in whole. Only the files named here are installed, and links are
+# refused: root would follow them and publish whatever they point at. A subshell
+# so `set -e` and the cleanup trap cover each theme on its own.
+install_greeter() (
+    set -e
+    src="$1" name="hypr-$(basename "$1")"
+    dest="$THEMES/$name"
+    die() { echo "error: $name: $*" >&2; exit 1; }
 
-    dest="/usr/share/sddm/themes/$name"
-    mkdir -p "$dest"
-    # The layouts are shared; the theme's metadata.desktop names the one it uses.
-    cp -f "$REPO/sddm/"*.qml "$src/sddm/"* "$dest/"
-
-    # Ship the theme's wallpaper next to the layout and point theme.conf at it.
-    #
     # Same glob-not-`ls` reasoning as theme_wallpaper() in scripts/theme-lib.sh
     # (ls output is not safely parseable — SC2012). Deliberately inlined rather
     # than sourced: this script runs as root under sudo and stays standalone, so
     # it gains neither a hard dependency under `set -e` nor a root-reads-a-
     # user-writable-sibling shape, for the sake of three lines.
     wall=""
-    for w in "$src"/wallpaper.*; do [ -e "$w" ] && { wall="$w"; break; }; done
+    for w in "$src"/wallpaper.*; do
+        if [ -e "$w" ] || [ -L "$w" ]; then wall="$w"; break; fi
+    done
 
+    for d in "$REPO/sddm" "$src/sddm" "$dest"; do
+        [ ! -L "$d" ] || die "$d is a link — refused"
+    done
+    # The layouts are shared; the theme's metadata.desktop names the one it uses.
+    files=("$REPO/sddm/dark.qml" "$REPO/sddm/light.qml"
+           "$src/sddm/metadata.desktop" "$src/sddm/theme.conf" ${wall:+"$wall"})
+    for f in "${files[@]}"; do
+        [ ! -L "$f" ] || die "$f is a link — refused"
+        [ -f "$f" ] || die "$f is missing"
+    done
+    grep -Eqx 'MainScript=(dark|light)\.qml' "$src/sddm/metadata.desktop" \
+        || die "MainScript is neither dark.qml nor light.qml"
+
+    # Next to the destination, so the swap is a rename. On any exit the previous
+    # greeter goes back if the new one did not make it into place.
+    stage="$(mktemp -d "$THEMES/.$name.XXXXXX")"
+    trap '[ ! -d "$stage/old" ] || [ -e "$dest" ] || mv -T "$stage/old" "$dest"; rm -rf "$stage"' EXIT
+    mkdir -m 755 "$stage/new"
+    # 644: files that arrive owner-only (600) would be unreadable to the sddm
+    # user — the greeter then silently falls back to its embedded theme with
+    # "Permission denied".
+    install -m 644 "${files[@]}" "$stage/new/"
     # The theme's own theme.conf carries its colors and layout values; only the
-    # wallpaper's name is added here, so the greeter still installs when a theme
-    # ships none. [General] is the file's last section, so appending is enough.
-    printf 'background=%s\n' "$([ -n "$wall" ] && basename "$wall")" >> "$dest/theme.conf"
+    # wallpaper's name is added here. [General] is the file's last section, so
+    # appending is enough.
+    printf 'background=%s\n' "${wall##*/}" >> "$stage/new/theme.conf"
 
-    if [ -n "$wall" ]; then
-        cp -f "$wall" "$dest/"
-        # Qt only decodes webp with the imageformats plugin installed.
-        case "$wall" in *.webp)
-            pacman -Q qt6-imageformats >/dev/null 2>&1 \
-                || echo "warn: $name's wallpaper is webp but qt6-imageformats is not" \
-                        "installed — that greeter's background will be black." \
-                        "Fix: sudo pacman -S qt6-imageformats" >&2
-        ;; esac
-    fi
+    [ ! -e "$dest" ] || mv -T "$dest" "$stage/old"
+    mv -T "$stage/new" "$dest"
 
-    # Normalize permissions: cp preserves the source's mode, and files that
-    # arrive owner-only (600) would be unreadable to the sddm user — the greeter
-    # then silently falls back to its embedded theme with "Permission denied".
-    chmod 755 "$dest"
-    chmod 644 "$dest"/*
-
+    # Qt only decodes webp with the imageformats plugin installed.
+    case "$wall" in *.webp)
+        pacman -Q qt6-imageformats >/dev/null 2>&1 \
+            || echo "warn: $name's wallpaper is webp but qt6-imageformats is not" \
+                    "installed — that greeter's background will be black." \
+                    "Fix: sudo pacman -S qt6-imageformats" >&2
+    ;; esac
     echo "installed $dest"
-}
+)
 
+failed=0 selectable=0
 for theme in "$REPO"/themes/*/; do
     theme="${theme%/}"
     # themes/current is a symlink to one of its own siblings — following it
     # would install the active theme twice, under the name "hypr-current".
     if [ -L "$theme" ]; then continue; fi
-    install_greeter "$theme"
+    if [ ! -d "$theme/sddm" ]; then
+        echo "hypr-${theme##*/}: no sddm/ dir — skipped"
+        continue
+    fi
+    # Not `if install_greeter`: a condition would switch its `set -e` off.
+    set +e; install_greeter "$theme"; rc=$?; set -e
+    if [ "$rc" -ne 0 ]; then
+        failed=1
+    elif [ "${theme##*/}" = "$active" ]; then
+        selectable=1
+    fi
 done
 
-active="hypr-$(basename "$(readlink -f "$CUR")")"
-
-if [ ! -d "/usr/share/sddm/themes/$active" ]; then
-    echo "active theme ships no sddm/ dir — login screen left unchanged"
-    exit 0
+# Only a greeter THIS run installed: one left by an older run may be obsolete.
+if [ "$selectable" = 0 ]; then
+    echo "no greeter installed for the active theme ($active) — login screen left unchanged" >&2
+    exit "$failed"
 fi
 
 # Point SDDM at the theme via a drop-in (never edits /etc/sddm.conf itself).
+# Renamed into place: complete or absent, and never written through a link.
+active="hypr-$active"
 mkdir -p /etc/sddm.conf.d
-printf '[Theme]\nCurrent=%s\n' "$active" > /etc/sddm.conf.d/10-hypr-theme.conf
+tmp="$(mktemp /etc/sddm.conf.d/.hypr-theme.XXXXXX)"
+printf '[Theme]\nCurrent=%s\n' "$active" > "$tmp"
+chmod 644 "$tmp"
+mv -T "$tmp" /etc/sddm.conf.d/10-hypr-theme.conf
 
 # ...but /etc/sddm.conf OUTRANKS /etc/sddm.conf.d/*.conf (sddm.conf(5): files
 # load conf.d first, the compat file last, latter wins). A stray Current= there
@@ -104,3 +133,4 @@ fi
 
 echo "set $active in /etc/sddm.conf.d/10-hypr-theme.conf"
 echo "preview without logging out:  sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/$active"
+exit "$failed"

@@ -24,13 +24,13 @@ cal_ensure_file() {   # kept for the daemon's state dir
     mkdir -p "${XDG_DATA_HOME:-$HOME/.local/share}/khal/calendars/personal"
 }
 
-# Echo upcoming events, sorted:  epoch|lead|title
+# Echo upcoming events, sorted:  epoch|lead|uid|title
 # All-day events surface at 08:00 with "(all day)" appended.
 cal_upcoming() {
     command -v khal >/dev/null 2>&1 || return 0
-    local when time title lead epoch
-    khal list --format "{start-date} {start-time}|{title}" --day-format "" \
-        now 14d 2>/dev/null | while IFS='|' read -r when title; do
+    local when time uid title lead epoch
+    khal list --format "{start-date} {start-time}|{uid}|{title}" --day-format "" \
+        now 14d 2>/dev/null | while IFS='|' read -r when uid title; do
         [ -n "$when" ] || continue
         [ -n "$title" ] || continue
         time=$(echo "$when" | awk '{print $2}')
@@ -46,6 +46,6 @@ cal_upcoming() {
             title=${title%\[*}                       # drop the [Nm] tag
             title=${title%"${title##*[![:space:]]}"}  # and its leading space
         fi
-        printf '%s|%s|%s\n' "$epoch" "$lead" "$title"
+        printf '%s|%s|%s|%s\n' "$epoch" "$lead" "$uid" "$title"
     done | sort -n
 }
